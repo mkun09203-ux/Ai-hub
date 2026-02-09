@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aaditya AI Hub - 20 Sections</title>
+    <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.5.0/css/bootstrap.min.css'>
+    <link rel='stylesheet' href='https://unicons.iconscout.com/release/v2.1.9/css/unicons.css'>
+    <style>
+        @import url('https://fonts.googleapis.com/css?family=Poppins:400,500,600,700,800,900');
+        body { font-family: 'Poppins', sans-serif; background-color: #020617; color: #c4c3ca; overflow-x: hidden; padding-bottom: 120px; }
+        
+        /* Auth UI */
+        .auth-container { max-width: 400px; margin: 100px auto; background: #1e293b; padding: 30px; border-radius: 20px; text-align: center; border: 1px solid #334155; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .auth-input { background: #020617; border: 1px solid #444; color: #fff; margin-bottom: 15px; border-radius: 10px; padding: 12px; width: 100%; }
+
+        /* AI Grid System */
+        .section-header { color: #fbbf24; border-left: 5px solid #3b82f6; padding-left: 15px; margin: 40px 15px 15px; font-size: 1.1rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+        .tool-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 0 15px; }
+        .tool-card { background: #111827; padding: 15px 5px; border-radius: 15px; text-align: center; border: 1px solid #1e293b; transition: 0.3s; text-decoration: none !important; display: block; }
+        .tool-card:hover { border-color: #fbbf24; transform: translateY(-5px); background: #1e293b; }
+        .tool-card img { width: 35px; height: 35px; border-radius: 8px; margin-bottom: 5px; background: #fff; padding: 2px; }
+        .tool-card span { font-size: 9px; color: #fff; font-weight: bold; display: block; text-transform: capitalize; }
+
+        /* Magic Navigation Bar */
+        .navigation { position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%); width: 92%; height: 70px; background: #fff; display: flex; border-radius: 20px; z-index: 1000; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        .navigation ul { display: flex; width: 100%; justify-content: space-around; padding: 0; margin: 0; list-style: none; }
+        .navigation li { position: relative; width: 60px; height: 60px; }
+        .navigation li a .icon { line-height: 70px; font-size: 1.5rem; color: #222; transition: 0.5s; display: block; text-align: center; }
+        .navigation li.active a .icon { transform: translateY(-32px); color: #fbbf24; background: #222; width: 50px; height: 50px; border-radius: 50%; line-height: 50px; border: 6px solid #020617; }
+    </style>
+</head>
+<body>
+
+    <div id="auth-screen">
+        <div class="auth-container">
+            <h2 style="color:#fbbf24; font-weight:900;">AADITYA HUB</h2>
+            <p class="small text-muted mb-4">Unlimited AI Tools - 100% Free</p>
+            <input type="email" id="email" class="auth-input" placeholder="Email Address">
+            <input type="password" id="pass" class="auth-input" placeholder="Password">
+            <button onclick="emailLogin()" class="btn btn-warning btn-block font-weight-bold">OPEN HUB</button>
+            <div class="my-3 text-muted" style="font-size: 12px;">OR</div>
+            <button onclick="googleLogin()" class="btn btn-light btn-block font-weight-bold">
+                <img src="https://img.icons8.com/color/18/000000/google-logo.png" class="mr-2"> Google Login
+            </button>
+        </div>
+    </div>
+
+    <div id="main-app" style="display:none;">
+        <div class="text-center pt-5"><h2 style="color:#fbbf24; font-weight:900;">AI UNIVERSE</h2></div>
+        <div id="sections-container"></div>
+
+        <div class="navigation">
+            <ul>
+                <li class="list active" onclick="setNav(this)"><a href="#"><span class="icon"><ion-icon name="home-outline"></ion-icon></span></a></li>
+                <li class="list" onclick="setNav(this)"><a href="#"><span class="icon"><ion-icon name="person-outline"></ion-icon></span></a></li>
+                <li class="list" onclick="window.open('https://www.instagram.com/aaditya_instalink')"><a href="#"><span class="icon"><ion-icon name="logo-instagram"></ion-icon></span></a></li>
+                <li class="list" onclick="location.reload()"><a href="#"><span class="icon"><ion-icon name="log-out-outline"></ion-icon></span></a></li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src='https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js'></script>
+
+    <script>
+        // Your Firebase Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyC7GjM1U9jS4e1Dwqdm20qjeeNbbBY4gXM",
+            authDomain: "first-project-773f9.firebaseapp.com",
+            projectId: "first-project-773f9",
+            storageBucket: "first-project-773f9.appspot.com",
+            messagingSenderId: "273360351423",
+            appId: "1:273360351423:web:44c599184545582f347957"
+        };
+        firebase.initializeApp(firebaseConfig);
+
+        function googleLogin() {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            firebase.auth().signInWithPopup(provider)
+                .then(res => startApp(res.user))
+                .catch(e => alert("Google Login Error: " + e.message));
+        }
+
+        function emailLogin() {
+            const e = document.getElementById('email').value, p = document.getElementById('pass').value;
+            if(!e || !p) return alert("Details bhariye!");
+            firebase.auth().signInWithEmailAndPassword(e, p).then(res => startApp(res.user))
+            .catch(() => {
+                firebase.auth().createUserWithEmailAndPassword(e, p).then(res => startApp(res.user)).catch(err => alert(err.message));
+            });
+        }
+
+        function startApp(user) {
+            document.getElementById('auth-screen').style.display = 'none';
+            document.getElementById('main-app').style.display = 'block';
+            renderUniqueSections();
+        }
+
+        function renderUniqueSections() {
+            const container = document.getElementById('sections-container');
+            // 20 Unique Categories and Tools
+            const data = [
+                { cat: "Popular Chatbots", tools: ["chatgpt.com", "claude.ai", "perplexity.ai", "gemini.google.com", "poe.com"] },
+                { cat: "Image Generation", tools: ["midjourney.com", "leonardo.ai", "lexica.art", "playground.com", "ideogram.ai"] },
+                { cat: "Video Creation", tools: ["heygen.com", "runwayml.com", "pika.art", "invideo.io", "fliki.ai"] },
+                { cat: "Coding Assistants", tools: ["replit.com", "cursor.com", "github.com", "blackbox.ai", "tabnine.com"] },
+                { cat: "Writing & SEO", tools: ["jasper.ai", "copy.ai", "writesonic.com", "surferseo.com", "grammarly.com"] },
+                { cat: "Audio & Music", tools: ["elevenlabs.io", "suno.com", "udio.com", "murf.ai", "speechify.com"] },
+                { cat: "Design & UI", tools: ["canva.com", "figma.com", "uizard.io", "adobe.com", "khroma.co"] },
+                { cat: "Business & Productivity", tools: ["notion.so", "tome.app", "gamma.app", "fireflies.ai", "otter.ai"] },
+                { cat: "Marketing Tools", tools: ["adcreative.ai", "brandmark.io", "namelix.com", "pencil.ai", "predis.ai"] },
+                { cat: "Presentation AI", tools: ["beautiful.ai", "slidesai.io", "decktopus.com", "pitch.com", "simplified.com"] },
+                { cat: "Research & Data", tools: ["consensus.app", "elicit.com", "scite.ai", "humata.ai", "chatpdf.com"] },
+                { cat: "Social Media AI", tools: ["buffer.com", "feedly.com", "ocoya.com", "flick.tech", "vidyo.ai"] },
+                { cat: "Avatar & Face AI", tools: ["d-id.com", "synthesia.io", "refined.ai", "artflow.ai", "deepbrain.io"] },
+                { cat: "Website Builders", tools: ["10web.io", "durable.co", "framer.com", "mixo.io", "teleporthq.io"] },
+                { cat: "Legal & Finance", tools: ["donotpay.com", "casetext.com", "cleartax.in", "tally.so", "quickbooks.com"] },
+                { cat: "Education & Learning", tools: ["duolingo.com", "khanacademy.org", "coursera.org", "brainly.in", "quizlet.com"] },
+                { cat: "Gaming & 3D", tools: ["roblox.com", "unity.com", "spline.design", "meshy.ai", "skybox.blockadelabs.com"] },
+                { cat: "Translation AI", tools: ["deepl.com", "reverso.net", "papago.naver.com", "itranslate.com", "linguee.com"] },
+                { cat: "Photo Editing", tools: ["picsart.com", "remove.bg", "photopea.com", "cleanup.pictures", "fotor.com"] },
+                { cat: "Customer Support", tools: ["intercom.com", "zendesk.com", "tidio.com", "crisp.chat", "chatbase.co"] }
+            ];
+
+            data.forEach((item, index) => {
+                let html = `<div><h2 class="section-header">${index + 1}. ${item.cat}</h2><div class="tool-grid">`;
+                item.tools.forEach(url => {
+                    html += `
+                        <a href="https://${url}" target="_blank" class="tool-card">
+                            <img src="https://www.google.com/s2/favicons?sz=64&domain=${url}">
+                            <span>${url.split('.')[0]}</span>
+                        </a>`;
+                });
+                html += `</div></div>`;
+                container.innerHTML += html;
+            });
+        }
+
+        function setNav(el) {
+            document.querySelectorAll('.list').forEach(item => item.classList.remove('active'));
+            el.classList.add('active');
+        }
+    </script>
+</body>
+</html>
+
